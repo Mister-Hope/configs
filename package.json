@@ -41,8 +41,8 @@
     "type-check": "tsc --noEmit && pnpm -r run type-check"
   },
   "devDependencies": {
-    "@lerna-lite/cli": "5.9.1",
-    "@lerna-lite/publish": "5.9.1",
+    "@lerna-lite/cli": "5.9.2",
+    "@lerna-lite/publish": "5.9.2",
     "@mr-hope/tsconfig": "workspace:*",
     "@mr-hope/verify-commit-message": "workspace:*",
     "@types/node": "22.20.8",
@@ -54,10 +54,10 @@
     "nano-staged": "1.0.2",
     "npm-check-updates": "23.1.1",
     "oxfmt": "0.82.0",
-    "oxlint": "1.95.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "publint": "0.3.25",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "stylelint": "18.2.0",
     "tsdown": "0.23.10",
     "typescript": "7.0.2",
@@ -71,7 +71,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.16.1",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {

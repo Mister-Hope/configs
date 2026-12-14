@@ -10,6 +10,7 @@ describe(splitRulesByPrefix, () => {
 
   it("should put unprefixed rules in core", () => {
     const result = splitRulesByPrefix({ "no-unused-vars": "error" });
+
     expect(result.core).toStrictEqual({ "no-unused-vars": "error" });
   });
 
