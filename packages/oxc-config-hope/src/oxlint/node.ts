@@ -80,8 +80,8 @@ export const resolveNodeScope = (
 /**
  * Get node plugin config based on the provided options.
  *
- * @param options Additional node plugin configuration options, such as additional rules.
- * @param scope Node related configuration options.
+ * @param options - Additional node plugin configuration options, such as additional rules.
+ * @param scope - Node related configuration options.
  *
  *   - `'default'`: use default node file patterns (config files and cli/node files).
  *   - `true`: enable node plugin globally, all files are treated as node environment. Use with

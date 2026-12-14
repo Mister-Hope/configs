@@ -93,7 +93,7 @@ export interface TypeScriptConfigOptions {
 /**
  * Typescript config
  *
- * @param options TypeScriptConfigOptions
+ * @param options - TypeScriptConfigOptions
  * @returns OxlintConfig
  */
 export const getTypeScriptConfig = ({ rules = {} }: TypeScriptConfigOptions = {}): OxlintConfig =>
