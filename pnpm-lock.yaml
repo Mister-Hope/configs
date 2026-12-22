@@ -347,7 +347,7 @@ importers:
   packages/tsconfig:
     dependencies:
       typescript:
-        specifier: '>=5.4.0'
+        specifier: '*'
         version: 7.1.2
 
   packages/verify-commit-message:
