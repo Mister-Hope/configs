@@ -57,7 +57,7 @@ await verifyCommitMessage({ importMeta: import.meta, process, packages: ["packag
 
 ## Development
 
-Requirements: Node.js `^22.23.4 || ^24.22.1 || ^26.13.0` and pnpm `12.8.1` (managed through
+Requirements: Node.js `^22.24.0 || ^24.24.0 || ^26.15.1` and pnpm `12.30.1` (managed through
 `devEngines`).
 
 ```sh
