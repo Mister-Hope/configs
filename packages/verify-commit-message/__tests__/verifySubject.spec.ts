@@ -148,6 +148,49 @@ describe("verifySubject()", () => {
     });
   });
 
+  describe("subject parsing edge cases", () => {
+    it("rejects long colon runs followed by a line break without quadratic backtracking", () => {
+      expect(summaries(`${": ".repeat(100_000)}\n`)).toStrictEqual([
+        "the subject line does not match the required format.",
+      ]);
+    });
+
+    it("reports a scope without a closing parenthesis", () => {
+      expect(summaries("fix(scope: desc")).toStrictEqual([
+        "the subject line does not match the required format.",
+      ]);
+    });
+
+    it("reports a scope not followed by a separator", () => {
+      expect(summaries("fix(scope) desc")).toStrictEqual([
+        "the subject line does not match the required format.",
+      ]);
+    });
+
+    it("reports a description that spans multiple lines", () => {
+      expect(summaries("fix: first line\nsecond line")).toStrictEqual([
+        "the subject line does not match the required format.",
+      ]);
+      expect(summaries("fix(scope): first line\nsecond line", { scopes: ["scope"] })).toStrictEqual(
+        ["the subject line does not match the required format."],
+      );
+    });
+
+    it("skips separator candidates whose description contains a line break", () => {
+      expect(summaries("fix: first line\nsecond: later")).toStrictEqual([
+        String.raw`unknown commit type "fix: first line\nsecond".`,
+      ]);
+    });
+
+    it("falls back to treating 'revert: ' as part of the type when the rest is not a subject", () => {
+      expect(summaries("revert: foo")).toStrictEqual(['unknown commit type "revert".']);
+      expect(summaries("revert: ")).toStrictEqual([
+        'unknown commit type "revert".',
+        "the subject description is empty.",
+      ]);
+    });
+  });
+
   describe("multiple problems", () => {
     it("reports every problem at once", () => {
       expect(summaries("feature(unknown): ", { scopes: ["a"] })).toStrictEqual([
