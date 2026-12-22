@@ -49,7 +49,7 @@
     "@mr-hope/tsconfig": "workspace:*"
   },
   "peerDependencies": {
-    "oxfmt": ">=0.72.0 && < 1.0.0",
+    "oxfmt": ">=0.72.0 <1.0.0",
     "oxlint": "^1.87.0",
     "oxlint-tsgolint": ">=7.0.2"
   },
