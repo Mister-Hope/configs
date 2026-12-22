@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.1](https://github.com/Mister-Hope/configs/compare/stylelint-config-hope%4013.0.0...stylelint-config-hope%4013.0.1) (2026-12-22)
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#51](https://github.com/Mister-Hope/configs/issues/51)) ([b7bb8c9](https://github.com/Mister-Hope/configs/commit/b7bb8c949056a5006d1128611157852113b1ca7c))
+
 ## [13.0.0](https://github.com/Mister-Hope/configs/compare/stylelint-config-hope%4012.1.0...stylelint-config-hope%4013.0.0) (2026-11-13)
 
 ### ⚠ BREAKING CHANGES
