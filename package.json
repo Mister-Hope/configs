@@ -45,7 +45,7 @@
     "@lerna-lite/publish": "5.9.2",
     "@mr-hope/tsconfig": "workspace:*",
     "@mr-hope/verify-commit-message": "workspace:*",
-    "@types/node": "26.6.12",
+    "@types/node": "22.20.8",
     "@vitest/coverage-istanbul": "5.1.2",
     "conventional-changelog-conventionalcommits": "10.4.3",
     "eslint": "10.17.0",
