@@ -37,9 +37,126 @@ const IGNORED_DIRECTORY_NAMES = new Set(["node_modules"]);
 
 const GLOB_SPECIAL_CHARS_RE = /[.+^${}()|[\]\\]/gu;
 
-// Shape-only match. Length (and emptiness) of the description is validated separately
-// so that each failure can report an actionable, specific error.
-const COMMIT_RE = /^(?:revert: )?(?<type>[^(]*?)(?:\((?<scope>[^)]*?)\))?!?: (?<description>.*)$/u;
+interface ParsedCommitSubject {
+  type: string;
+  scope?: string;
+  description: string;
+}
+
+/**
+ * Index of the last line break in a string, or `-1` when there is none.
+ *
+ * The description is matched with `.` (which excludes line breaks), so a separator is only valid
+ * when everything after it is free of line breaks.
+ *
+ * 字符串中最后一个换行的下标；没有换行时返回 `-1`。
+ *
+ * 描述使用 `.` 匹配（不包含换行符），因此只有分隔符之后没有任何换行时，该分隔符才有效。
+ *
+ * @param subject - The subject line / 主题行
+ * @returns Index of the last line break, or `-1` / 最后一个换行的下标，没有时为 `-1`
+ */
+const getLastLineBreak = (subject: string): number =>
+  Math.max(
+    subject.lastIndexOf("\n"),
+    subject.lastIndexOf("\r"),
+    subject.lastIndexOf("\u2028"),
+    subject.lastIndexOf("\u2029"),
+  );
+
+/**
+ * Length of the `: ` / `!: ` separator at the given index, or `0` when none starts there.
+ *
+ * 给定下标处 `: ` / `!: ` 分隔符的长度；不存在时返回 `0`。
+ *
+ * @param subject - The subject line / 主题行
+ * @param index - Index to inspect / 检查的位置
+ * @returns Length of the separator, or `0` / 分隔符长度，不存在时为 `0`
+ */
+const getSeparatorLength = (subject: string, index: number): number => {
+  if (subject.startsWith(": ", index)) return 2;
+  if (subject.startsWith("!: ", index)) return 3;
+  return 0;
+};
+
+/**
+ * Parse a subject starting at `start`, mirroring the former regular expression `/^(?:revert:
+ * )?(?<type>[^(]*?)(?:\((?<scope>[^)]*?)\))?!?: (?<description>.*)$/u` without any backtracking.
+ *
+ * 从 `start` 开始解析主题行，等价于原先的正则表达式，但不产生任何回溯。
+ *
+ * @param subject - The subject line / 主题行
+ * @param start - Index to start parsing from / 开始解析的位置
+ * @param lastLineBreak - Index of the last line break / 最后一个换行的下标
+ * @returns Parsed parts, or `null` when the shape is invalid / 解析结果；结构不合法时为 `null`
+ */
+const parseFrom = (
+  subject: string,
+  start: number,
+  lastLineBreak: number,
+): ParsedCommitSubject | null => {
+  for (let index = start; index < subject.length; index += 1) {
+    const separatorLength = getSeparatorLength(subject, index);
+
+    if (separatorLength > 0) {
+      const descriptionStart = index + separatorLength;
+
+      if (descriptionStart > lastLineBreak) {
+        return {
+          type: subject.slice(start, index),
+          description: subject.slice(descriptionStart),
+        };
+      }
+
+      continue;
+    }
+
+    if (subject[index] !== "(") continue;
+
+    const scopeEnd = subject.indexOf(")", index + 1);
+    if (scopeEnd === -1) return null;
+
+    const separatorStart = scopeEnd + 1;
+    const scopedSeparatorLength = getSeparatorLength(subject, separatorStart);
+    if (scopedSeparatorLength === 0) return null;
+
+    const descriptionStart = separatorStart + scopedSeparatorLength;
+    if (descriptionStart <= lastLineBreak) return null;
+
+    return {
+      type: subject.slice(start, index),
+      scope: subject.slice(index + 1, scopeEnd),
+      description: subject.slice(descriptionStart),
+    };
+  }
+
+  return null;
+};
+
+/**
+ * Parse the shape of a commit subject line.
+ *
+ * Only the shape is matched; the type/scope/description values are validated separately so each
+ * failure can report an actionable, specific error.
+ *
+ * 解析提交主题行的结构。这里只解析结构，类型、scope 与描述的具体校验另行处理，以便每类错误都能给出可照做的说明。
+ *
+ * @param subject - The subject line / 主题行
+ * @returns Parsed parts, or `null` when the shape is invalid / 解析结果；结构不合法时为 `null`
+ */
+const parseCommitSubject = (subject: string): ParsedCommitSubject | null => {
+  const lastLineBreak = getLastLineBreak(subject);
+  const revertPrefix = "revert: ";
+
+  if (subject.startsWith(revertPrefix)) {
+    // Prefer the `revert: ` prefix when the rest parses; otherwise fall back to treating it as
+    // part of the type, matching the greedy optional prefix of the original expression.
+    const parsed = parseFrom(subject, revertPrefix.length, lastLineBreak);
+    if (parsed) return parsed;
+  }
+
+  return parseFrom(subject, 0, lastLineBreak);
+};
 
 export interface Problem {
   summary: string;
@@ -341,9 +458,9 @@ export const verifySubject = (subject: string, options: VerifyCommitOptions = {}
     ];
   }
 
-  const match = COMMIT_RE.exec(subject);
+  const parsed = parseCommitSubject(subject);
 
-  if (!match) {
+  if (!parsed) {
     return [
       {
         summary: "the subject line does not match the required format.",
@@ -360,12 +477,7 @@ export const verifySubject = (subject: string, options: VerifyCommitOptions = {}
     ];
   }
 
-  // The regex always produces these groups when it matches; `scope` is absent when no `(...)` is present.
-  const { type, scope, description } = match.groups as {
-    type: string;
-    scope: string | undefined;
-    description: string;
-  };
+  const { type, scope, description } = parsed;
 
   if (!types.includes(type)) {
     problems.push({
