@@ -6,10 +6,14 @@ export default defineConfig({
   format: ["cjs", "esm"],
   fixedExtension: false,
   target: "node22",
-  dts: true,
+  dts: {
+    cjsDefault: false,
+  },
   minify: true,
   shims: true,
-  cjsDefault: false,
+  outputOptions: {
+    exports: "named",
+  },
   deps: {
     alwaysBundle: ["import-meta-resolve"],
     onlyBundle: false,
